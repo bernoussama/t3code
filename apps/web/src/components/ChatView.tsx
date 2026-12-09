@@ -8,6 +8,8 @@ import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { resolveThreadOrigin } from "@t3tools/client-runtime/thread-origin";
 import { useThreadTitle } from "../state/threadTitles";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
+import { CustomHomeBrand, CustomHomeComposerGlass, CustomWallpaper } from "./custom-home";
+import { ConnectedCustomHomeWidgets } from "./custom-home/ConnectedCustomHomeWidgets";
 import {
   draftRuntimeModeLimitsInstance,
   draftSupportedRuntimeModes,
@@ -4142,6 +4144,7 @@ export default function ChatView(props: ChatViewProps) {
         )}
         data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
         data-chat-column
+        data-custom-home-column={isDraftHeroState || undefined}
         style={
           {
             "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
@@ -4150,6 +4153,7 @@ export default function ChatView(props: ChatViewProps) {
         inert={rightPanelMaximized}
         onMouseUp={preventMiddleClickPasteOutsideEditable}
       >
+        {isDraftHeroState ? <CustomWallpaper /> : null}
         {embedded ? null : (
           <header
             ref={threadPanelPopoverAnchorRef}
@@ -4243,6 +4247,8 @@ export default function ChatView(props: ChatViewProps) {
               setThreadError={setThreadError}
               setThreadErrorBannerDismissTick={setThreadErrorBannerDismissTick}
             />
+            {/* Outside the scrolling composer overlay: like the mod's <main> background, the
+                wallpaper stays fixed to the canvas viewport instead of scrolling with it. */}
             <div
               {...conversationArea}
               onPointerDownCapture={(event) => {
@@ -4392,6 +4398,7 @@ export default function ChatView(props: ChatViewProps) {
               }}
               inert={isRevertingCheckpoint}
               data-chat-composer-overlay="true"
+              data-custom-home-overlay={isDraftHeroState || undefined}
               className={cn(
                 TIMELINE_SELECTION_DRAG_LOCK_CLASS,
                 isDraftHeroState
@@ -4399,6 +4406,7 @@ export default function ChatView(props: ChatViewProps) {
                   : "pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-1.5 sm:pt-2",
               )}
             >
+              {isDraftHeroState ? <CustomHomeComposerGlass /> : null}
               <div ref={draftHeroTransitionGroupRef} className="chat-composer-lane w-full">
                 <div
                   data-chat-composer-stack="true"
@@ -4407,6 +4415,7 @@ export default function ChatView(props: ChatViewProps) {
                   {isDraftHeroState ? (
                     <div className="absolute inset-x-0 bottom-full">
                       <div
+                        data-custom-home-headline=""
                         // The dictation level pill floats in the same spot, so the headline steps up for it.
                         className="pb-4 group-has-data-[composer-shoulder-tab]/composer-stack:pb-0 group-has-data-[chat-composer-dictation-pill]/composer-stack:pb-14"
                         style={
@@ -4415,11 +4424,14 @@ export default function ChatView(props: ChatViewProps) {
                             : undefined
                         }
                       >
-                        <DraftHeroHeadline
-                          draftId={draftId}
-                          activeProjectRef={activeProjectRef}
-                          activeProjectTitle={activeProject?.title ?? null}
-                        />
+                        <CustomHomeBrand />
+                        <div data-custom-home-hero="">
+                          <DraftHeroHeadline
+                            draftId={draftId}
+                            activeProjectRef={activeProjectRef}
+                            activeProjectTitle={activeProject?.title ?? null}
+                          />
+                        </div>
                       </div>
                     </div>
                   ) : null}
@@ -4734,6 +4746,7 @@ export default function ChatView(props: ChatViewProps) {
                   </div>
                 </div>
               </div>
+              {isDraftHeroState ? <ConnectedCustomHomeWidgets /> : null}
             </div>
 
             {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser ? (

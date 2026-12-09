@@ -81,7 +81,7 @@ import {
 } from "@t3tools/contracts";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 
-import { ChevronDownIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, LayoutDashboardIcon, PlusIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -96,7 +96,13 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
-import { type AnyRouter, type HistoryState, useMatches, useRouter } from "@tanstack/react-router";
+import {
+  type AnyRouter,
+  type HistoryState,
+  Link,
+  useMatches,
+  useRouter,
+} from "@tanstack/react-router";
 
 import {
   isAtomCommandInterrupted,
@@ -3812,6 +3818,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               searchHighlight={searchHighlight}
               onClearSearch={clearThreadSearch}
             />
+            <Link
+              to="/overview"
+              className="flex h-8 items-center gap-2 rounded-md px-2 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-row-hover aria-[current=page]:text-sidebar-foreground"
+              onClick={() => {
+                if (isMobile) setOpenMobile(false);
+              }}
+            >
+              <LayoutDashboardIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+              {gt`Overview`}
+            </Link>
           </SidebarGroup>
         }
       >

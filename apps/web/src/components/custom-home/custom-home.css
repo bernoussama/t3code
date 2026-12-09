@@ -1,0 +1,426 @@
+/* New Thread styling from the mod. The wallpaper fills the non-scrolling column. */
+
+/* Shared glass look for the composer and the cards. */
+[data-custom-home-overlay] {
+  /* Measured from the reference: neutral gray at half opacity, heavy blur, no saturation boost. */
+  --custom-home-glass-bg: rgba(27, 27, 26, 0.5);
+  --custom-home-glass-border: rgba(255, 255, 255, 0.08);
+  --custom-home-glass-blur: blur(24px);
+  --custom-home-accent: var(--primary, #4f7cff);
+}
+
+[data-custom-home-column] > [data-chat-header],
+[data-custom-home-overlay] {
+  --foreground: #f0f2f8;
+  --muted-foreground: #bfc6d4;
+  --card-foreground: var(--foreground);
+  --contrast-foreground: var(--foreground);
+  --contrast-muted-foreground: var(--muted-foreground);
+  --contrast-card-foreground: var(--card-foreground);
+  --contrast-placeholder: var(--muted-foreground);
+  color: var(--foreground);
+  color-scheme: dark;
+}
+
+/* Composer overlay: center the brand + composer + widgets block vertically. */
+[data-custom-home-overlay] {
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: 56px;
+  padding: 96px 24px 40px; /* top leaves room for the brand row, which sits above the composer */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+/* The native draft layout centers the composer with a ::before spacer; the
+   custom block centers as a whole instead. */
+[data-custom-home-overlay]::before {
+  content: none !important;
+  flex: none !important;
+}
+
+/* The wallpaper sits behind the header and the scrolling draft content. */
+[data-custom-home-column] {
+  position: relative;
+}
+/* While the custom home is up, the app background behind it must not show. */
+main[data-slot="sidebar-inset"]:has([data-custom-home-overlay]) .bg-background,
+main[data-slot="sidebar-inset"]:has([data-custom-home-overlay]) [data-chat-header] {
+  background: transparent !important;
+}
+
+[data-custom-home-overlay] .chat-composer-lane {
+  position: relative;
+  z-index: 1;
+}
+
+/* Glass composer. Backdrop blur doesn't render anywhere inside T3's composer tree, so T3's panel layers are
+   cleared and CustomHomeComposerGlass draws the only background and border, matching the cards. */
+[data-custom-home-overlay] [data-slot="composer-shell"],
+[data-custom-home-overlay] [data-slot="composer-host"],
+[data-custom-home-overlay] [data-chat-composer-surface],
+[data-custom-home-overlay] [data-chat-composer-main-surface] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* The shell's and host's ::before are T3's panels, the host's ::after its 1px outline; the glass pane draws
+   the only background and border. */
+[data-custom-home-overlay] [data-slot="composer-shell"]::before,
+[data-custom-home-overlay] [data-slot="composer-host"]::before,
+[data-custom-home-overlay] [data-slot="composer-host"]::after {
+  content: none !important;
+}
+[data-custom-home-composer-glass] {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 16px;
+  background: var(--custom-home-glass-bg);
+  backdrop-filter: var(--custom-home-glass-blur);
+  box-shadow:
+    0 0 0 1px var(--custom-home-glass-border),
+    0 8px 32px rgba(0, 0, 0, 0.25);
+}
+[data-custom-home-overlay] [data-slot="composer-context-strip"] {
+  /* T3 gives the strip .surface-glass (background + backdrop blur); the glass pane sits behind it instead. */
+  background: transparent !important;
+  backdrop-filter: none !important;
+  color: rgba(240, 242, 248, 0.9) !important;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 1),
+    0 1px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* Brand row: logo on the left, project picker on the right; replaces the "What should we work on?" heading. */
+[data-custom-home-headline] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+[data-custom-home-hero] {
+  flex: 1;
+  min-width: 0;
+}
+[data-custom-home-hero] > div {
+  max-width: none;
+}
+/* Scratch / no-project headline: its root has a direct <h1>. Hide that heading
+   (the mod replaced it with the brand) and right-align the picker row below
+   it. The project-resolved heading keeps its <h1> (the picker lives inside
+   it) and is untouched. */
+[data-custom-home-hero] > div:has(> h1) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+[data-custom-home-hero] > div:has(> h1) > h1 {
+  display: none;
+}
+[data-custom-home-hero] > div:has(> h1) > p {
+  margin: 0;
+  width: auto;
+  justify-content: flex-end;
+  opacity: 0.75;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+[data-custom-home-brand] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-left: 2px;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+[data-custom-home-brand] svg {
+  height: 19px;
+  width: auto;
+}
+
+/* ---- Widgets ---- */
+.custom-home-widgets {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  width: min(calc(var(--chat-content-max-width, 48rem) * 1.3), 100%);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  color: #e6e8ee;
+  font-size: 13px;
+}
+.custom-home-card {
+  background: var(--custom-home-glass-bg);
+  backdrop-filter: var(--custom-home-glass-blur);
+  box-shadow: 0 0 0 1px var(--custom-home-glass-border);
+  border-radius: 10px;
+  padding: 12px 16px 14px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.custom-home-card[data-scrollable] {
+  block-size: 234px;
+}
+.custom-home-card[data-scrollable] h3 {
+  flex: none;
+}
+.custom-home-card-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.custom-home-card-body > * {
+  flex-shrink: 0;
+}
+.custom-home-card-body:focus-visible {
+  outline: 1px solid var(--custom-home-accent);
+  outline-offset: -1px;
+  border-radius: 4px;
+}
+.custom-home-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #d7dae2;
+}
+.custom-home-card h3 svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.75;
+}
+.custom-home-activity {
+  grid-column: span 6;
+}
+.custom-home-recent {
+  grid-column: span 6;
+}
+.custom-home-usage {
+  grid-column: span 3;
+}
+.custom-home-prs {
+  grid-column: span 6;
+}
+.custom-home-month {
+  grid-column: span 3;
+}
+@media (max-width: 1000px) {
+  .custom-home-activity,
+  .custom-home-recent,
+  .custom-home-prs {
+    grid-column: span 12;
+  }
+  .custom-home-usage,
+  .custom-home-month {
+    grid-column: span 6;
+  }
+}
+
+.custom-home-muted {
+  color: rgba(220, 224, 235, 0.55);
+  font-size: 11.5px;
+}
+.custom-home-more {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* Heatmap: one column per week, Monday at the top. */
+.custom-home-heat {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+}
+.custom-home-heat i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.custom-home-heat i[data-l="1"] {
+  background: color-mix(in srgb, var(--custom-home-accent) 30%, transparent);
+}
+.custom-home-heat i[data-l="2"] {
+  background: color-mix(in srgb, var(--custom-home-accent) 50%, transparent);
+}
+.custom-home-heat i[data-l="3"] {
+  background: color-mix(in srgb, var(--custom-home-accent) 72%, transparent);
+}
+.custom-home-heat i[data-l="4"] {
+  background: var(--custom-home-accent);
+}
+.custom-home-heat-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+/* Lists (recent sessions, PRs) */
+.custom-home-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.custom-home-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.custom-home-list a,
+.custom-home-list button,
+.custom-home-list li > span:last-child {
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+  display: block;
+}
+.custom-home-list a,
+.custom-home-list button {
+  cursor: pointer;
+}
+.custom-home-list button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+.custom-home-list a:hover .custom-home-title,
+.custom-home-list button:hover .custom-home-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.custom-home-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.custom-home-dot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+.custom-home-pr-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+.custom-home-pr-icon svg {
+  width: 14px;
+  height: 14px;
+}
+/* PR icon color comes from PULL_REQUEST_STATE_PRESENTATION tone classes. */
+
+/* Big numbers (usage, this month) */
+.custom-home-big {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.custom-home-stat + .custom-home-stat {
+  margin-top: 14px;
+}
+.custom-home-stat .custom-home-big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.custom-home-stat[data-kind="sessions"] .custom-home-big {
+  color: var(--custom-home-accent);
+}
+.custom-home-stat[data-kind="prs"] .custom-home-big {
+  color: #a371f7;
+}
+.custom-home-delta {
+  font-size: 11px;
+  font-weight: 400;
+}
+.custom-home-delta[data-sign="-"] {
+  color: #f85149;
+}
+.custom-home-delta[data-sign="+"] {
+  color: #3fb950;
+}
+
+/* Usage limits: one group per provider account, one bar per window. */
+.custom-home-head-note {
+  margin-left: auto;
+  font-weight: 400;
+  color: rgba(220, 224, 235, 0.55);
+  font-size: 11.5px;
+}
+.custom-home-limits {
+  --custom-home-bar: #6b6b6b;
+}
+.custom-home-limits[data-driver="claudeAgent"] {
+  --custom-home-bar: #8a4530;
+}
+.custom-home-limits[data-driver="antigravity"] {
+  --custom-home-bar: #4b74b8;
+}
+.custom-home-limits + .custom-home-limits {
+  margin-top: 10px;
+}
+.custom-home-limit-provider {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #d7dae2;
+  margin-bottom: 4px;
+}
+.custom-home-limit + .custom-home-limit {
+  margin-top: 6px;
+}
+.custom-home-limit-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(220, 224, 235, 0.6);
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+.custom-home-limit-head b {
+  font-weight: 500;
+  color: #fff;
+}
+.custom-home-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--custom-home-bar), var(--custom-home-bar)) 0 0 / var(--left, 0%) 100%
+      no-repeat,
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 4px);
+  overflow: hidden;
+}
+.custom-home-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  border-radius: 1px;
+}
