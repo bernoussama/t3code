@@ -27,6 +27,7 @@ import { useStableCallback } from "../../hooks/useStableCallback";
 import {
   ComposerEffortColumn,
   ComposerPickerFooter,
+  ModelRowEffort,
   describeComposerEffort,
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
@@ -227,6 +228,33 @@ export function ComposerControlsBar(props: {
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
       }
       effortColumn={<ComposerEffortColumn traits={traitsInput} />}
+      renderModelEffort={(instanceId, model, selectModel) => {
+        // The selected row uses the composer's own traits; another row resolves its model's
+        // levels against this provider's saved options, as picking it would.
+        const entry = providerInstanceEntries.find((entry) => entry.instanceId === instanceId);
+        const rowTraits =
+          selectModel === undefined
+            ? traitsInput
+            : entry
+              ? resolveComposerTraitsInput({
+                  provider: entry.driverKind,
+                  instanceId,
+                  ...(routeKind === "server"
+                    ? {
+                        threadRef: routeThreadRef,
+                        onDraftModelOptionsChange: applyRouteThreadModelPick,
+                      }
+                    : {}),
+                  ...(routeKind === "draft" && draftId ? { draftId } : {}),
+                  model,
+                  models: entry.snapshot.models,
+                  modelOptions: composerModelOptions?.[instanceId],
+                  promptUltrathink,
+                  onPromptEdit,
+                })
+              : null;
+        return rowTraits ? <ModelRowEffort traits={rowTraits} onSelectModel={selectModel} /> : null;
+      }}
       footer={
         <ComposerPickerFooter
           traits={traitsInput}

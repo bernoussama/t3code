@@ -1,6 +1,6 @@
 import { type ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { CheckIcon, StarIcon } from "lucide-react";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ComboboxItem } from "../ui/combobox";
@@ -33,6 +33,8 @@ export const ModelListRow = memo(function ModelListRow(props: {
   showNewBadge?: boolean;
   unavailable?: boolean;
   jumpLabel?: string | null;
+  /** Trails the row, such as the selected model's effort level. */
+  suffix?: ReactNode;
   disabledReason?: string | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
 }) {
@@ -105,6 +107,19 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        {props.suffix ? (
+          // Always on the selected row; other rows show it while hovered or highlighted. It keeps
+          // its space while hidden, so hovering never moves the name.
+          <span
+            className={cn(
+              "flex items-center",
+              !props.isSelected &&
+                "invisible group-hover:visible group-data-highlighted:visible pointer-coarse:hidden",
+            )}
+          >
+            {props.suffix}
+          </span>
+        ) : null}
         <SharedTooltipTrigger
           render={
             <Button

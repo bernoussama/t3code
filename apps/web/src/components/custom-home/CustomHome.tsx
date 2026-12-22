@@ -1,7 +1,3 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-
-import { observeResize } from "~/lib/observeResize";
-
 import "./custom-home.css";
 
 const T3_PATH =
@@ -20,62 +16,11 @@ export function CustomHomeBrand() {
   );
 }
 
-interface GlassBox {
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
-}
-
 /**
- * Glass pane behind the composer, measured onto `[data-slot="composer-host"]`.
- * Backdrop blur does not render inside T3's composer tree (see custom-home.css).
+ * Glass pane behind the composer. Backdrop blur does not render inside T3's composer tree
+ * (see custom-home.css), so the pane sits outside it and CSS anchor positioning pins it to
+ * `[data-slot="composer-host"]`, following every move and resize without measuring.
  */
 export function CustomHomeComposerGlass() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState<GlassBox | null>(null);
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the composer host box to position the glass pane, which React layout does not track
-  useLayoutEffect(() => {
-    const glass = ref.current;
-    const overlay = glass?.parentElement;
-    if (!glass || !overlay) return;
-    let host: Element | null = null;
-    let unobserveHost: (() => void) | null = null;
-
-    const place = () => {
-      const nextHost = overlay.querySelector('[data-slot="composer-host"]');
-      if (nextHost && nextHost !== host) {
-        unobserveHost?.();
-        host = nextHost;
-        unobserveHost = observeResize(host, place);
-      }
-      if (!host) return;
-      const o = overlay.getBoundingClientRect();
-      const h = host.getBoundingClientRect();
-      setBox({
-        left: h.left - o.left + overlay.scrollLeft,
-        top: h.top - o.top + overlay.scrollTop,
-        width: h.width,
-        height: h.height,
-      });
-    };
-    // The widget row can grow without resizing the host or the overlay.
-    const widgets = overlay.querySelector("[data-custom-home-widgets]");
-    const unobserveOverlay = observeResize(widgets ? [overlay, widgets] : overlay, place);
-    overlay.addEventListener("scroll", place, { passive: true });
-    place();
-
-    return () => {
-      unobserveOverlay();
-      unobserveHost?.();
-      overlay.removeEventListener("scroll", place);
-    };
-  }, []);
-
-  const style: CSSProperties | undefined = box
-    ? { left: box.left, top: box.top, width: box.width, height: box.height }
-    : { display: "none" };
-
-  return <div ref={ref} aria-hidden="true" data-custom-home-composer-glass="" style={style} />;
+  return <div aria-hidden="true" data-custom-home-composer-glass="" />;
 }

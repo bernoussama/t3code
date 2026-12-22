@@ -70,8 +70,16 @@ main[data-slot="sidebar-inset"]:has([data-custom-home-overlay]) [data-chat-heade
 [data-custom-home-overlay] [data-slot="composer-host"]::after {
   content: none !important;
 }
+[data-custom-home-overlay] [data-slot="composer-host"] {
+  anchor-name: --custom-home-composer;
+}
 [data-custom-home-composer-glass] {
   position: absolute;
+  position-anchor: --custom-home-composer;
+  top: anchor(top);
+  left: anchor(left);
+  width: anchor-size(width);
+  height: anchor-size(height);
   z-index: 0;
   pointer-events: none;
   border-radius: 16px;

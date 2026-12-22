@@ -375,6 +375,13 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   /** Closes the list column, inside the popup's fixed height. */
   listFooter?: ReactNode;
   onAddProvider?: () => void;
+  /** A row's effort control, shown on the selected row and on a hovered or highlighted one. */
+  renderModelEffort?: (
+    instanceId: ProviderInstanceId,
+    model: string,
+    /** Set when the row is not the selected model; picks it. */
+    selectModel: (() => void) | undefined,
+  ) => ReactNode;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -970,6 +977,27 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     announce(gt`Model: ${{ name: name ?? selectedSlug }}`, "model-picker");
   };
 
+  const sidebar = (
+    <ModelPickerSidebar
+      orientation={props.docked ? "horizontal" : "vertical"}
+      selectedInstanceId={selectedInstanceId}
+      onSelectInstance={handleSelectInstance}
+      onFocusSearch={focusSearchInput}
+      instanceEntries={sidebarInstanceEntries}
+      badgeTextByInstanceId={badgeTextByInstanceId}
+      showFavorites
+      {...(props.onAddProvider ? { onAddProvider: props.onAddProvider } : {})}
+      {...(selectableUnavailableInstanceIds ? { selectableUnavailableInstanceIds } : {})}
+      {...(lockedDisabledInstanceIds
+        ? {
+            disabledInstanceIds: lockedDisabledInstanceIds,
+            getDisabledInstanceTooltip: (entry: ProviderInstanceEntry) =>
+              gt`${{ provider: entry.displayName }} is unavailable in this thread. Start a new thread to switch providers.`,
+          }
+        : {})}
+    />
+  );
+
   return (
     // One provider, so moving between provider icons does not repeat the hover delay.
     <TooltipProvider>
@@ -977,8 +1005,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       <div
         ref={pickerContentRef}
         className={cn(
-          "relative flex w-screen max-w-90 flex-row overflow-hidden",
-          props.docked ? "max-sm:h-56 max-sm:w-full max-sm:max-w-none" : "max-h-86.5",
+          "relative flex overflow-hidden",
+          // Docked, the providers sit in a row under the search and the popup sets the width.
+          props.docked ? "min-h-0 w-full flex-1 flex-col" : "w-screen max-w-90 flex-row max-h-86.5",
         )}
         // Docked, the popup sets the height; a minimum here would overflow short windows.
         style={
@@ -992,25 +1021,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         }
         data-model-picker-content="true"
       >
-        {showSidebar && (
-          <ModelPickerSidebar
-            selectedInstanceId={selectedInstanceId}
-            onSelectInstance={handleSelectInstance}
-            onFocusSearch={focusSearchInput}
-            instanceEntries={sidebarInstanceEntries}
-            badgeTextByInstanceId={badgeTextByInstanceId}
-            showFavorites
-            {...(props.onAddProvider ? { onAddProvider: props.onAddProvider } : {})}
-            {...(selectableUnavailableInstanceIds ? { selectableUnavailableInstanceIds } : {})}
-            {...(lockedDisabledInstanceIds
-              ? {
-                  disabledInstanceIds: lockedDisabledInstanceIds,
-                  getDisabledInstanceTooltip: (entry: ProviderInstanceEntry) =>
-                    gt`${{ provider: entry.displayName }} is unavailable in this thread. Start a new thread to switch providers.`,
-                }
-              : {})}
-          />
-        )}
+        {showSidebar && !props.docked ? sidebar : null}
 
         <Combobox<string, boolean>
           inline
@@ -1061,7 +1072,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
           <div
             className={cn(
               "flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40",
-              showSidebar && "border-l border-border/70",
+              showSidebar && !props.docked && "border-l border-border/70",
             )}
           >
             <ComboboxSearchInput
@@ -1155,6 +1166,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               onMouseDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
             />
+            {showSidebar && props.docked ? sidebar : null}
 
             <ModelPickerList
               listRef={modelListRef}
@@ -1254,6 +1266,13 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     showNewBadge={model.badge === "new"}
                     unavailable={model.isUnavailable === true}
                     jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
+                    suffix={props.renderModelEffort?.(
+                      model.instanceId,
+                      model.slug,
+                      modelKey === activeModelKey
+                        ? undefined
+                        : () => void handleModelSelect(model.slug, model.instanceId),
+                    )}
                     disabledReason={disabledReason}
                     onToggleFavorite={toggleFavorite}
                   />

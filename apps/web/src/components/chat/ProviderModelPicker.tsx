@@ -95,8 +95,11 @@ function lockBackgroundScroll(popup: HTMLElement | null) {
   };
 }
 
-/** What a docked effort column needs from its picker: the model it serves. */
-export const DockedPickerContext = createContext<{ modelLabel: string }>({ modelLabel: "" });
+/** What a docked effort section needs from its picker: the model it serves and its logo. */
+export const DockedPickerContext = createContext<{ modelLabel: string; modelIcon: ReactNode }>({
+  modelLabel: "",
+  modelIcon: null,
+});
 
 export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   environmentId: EnvironmentId | null;
@@ -140,6 +143,13 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
    */
   effortColumn?: ReactNode;
   footer?: ReactNode;
+  /** A model row's effort control; see ModelPickerContent. */
+  renderModelEffort?: (
+    instanceId: ProviderInstanceId,
+    model: string,
+    /** Set when the row is not the selected model; picks it. */
+    selectModel: (() => void) | undefined,
+  ) => ReactNode;
 }) {
   const composerFloatingLayerProps = useComposerMenuProps();
   const [uncontrolledIsMenuOpen, setUncontrolledIsMenuOpen] = useState(false);
@@ -357,6 +367,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         ? {
             docked,
             onFocusEffort: () => void focusEffort("any"),
+            ...(props.renderModelEffort ? { renderModelEffort: props.renderModelEffort } : {}),
             // Inside the fixed height, so switching to or from a ChatGPT plan never resizes it.
             ...(props.selectedModels === undefined
               ? { listFooter: <ChatGptSharingControl provider={activeEntry?.snapshot ?? null} /> }
@@ -506,25 +517,41 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         touchBackdrop
       >
         {props.effortColumn ? (
-          <DockedPickerContext value={{ modelLabel: triggerTitle }}>
-            <div className="flex max-h-(--available-height) max-w-(--available-width) flex-col">
-              {/* One fixed height, so a model with more options never resizes the popup. Short
-                  windows shrink it and keep the footer. */}
-              <div className="flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col">
-                {picker}
-                <div
-                  data-model-picker-effort
-                  className="flex min-h-0 w-48 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
-                  onKeyDown={(event) => {
-                    if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
-                      return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    searchInputRef.current?.focus();
-                  }}
-                >
-                  {props.effortColumn}
-                </div>
+          <DockedPickerContext
+            value={{
+              modelLabel: triggerTitle,
+              modelIcon: activeEntry ? (
+                <ProviderInstanceIcon
+                  driverKind={activeEntry.driverKind}
+                  displayName={activeEntry.displayName}
+                  accentColor={activeEntry.accentColor}
+                  acpRegistryAgentId={activeEntry.acpRegistryAgentId}
+                  acpRegistryIconUrl={activeEntry.acpRegistryIconUrl}
+                  className="size-4"
+                  iconClassName="size-4"
+                />
+              ) : null,
+            }}
+          >
+            {/* Search, provider tabs and models on top, the selected model's effort under them,
+                then the footer. The list keeps one height, so a model with more options never
+                moves the list; short windows shrink the list and keep the rest. */}
+            <div className="flex max-h-(--available-height) w-104 max-w-[calc(100vw-1rem)] flex-col bg-muted/40">
+              <div className="flex h-80 min-h-32 shrink flex-col">{picker}</div>
+              <div
+                data-model-picker-effort
+                className="flex max-h-64 shrink-0 flex-col border-t border-border/70"
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowUp" || event.altKey || event.ctrlKey || event.metaKey)
+                    return;
+                  // Up from the effort slider returns to the search; option rows move among themselves.
+                  if (!(event.target as HTMLElement).closest("[data-effort-slider]")) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  searchInputRef.current?.focus();
+                }}
+              >
+                {props.effortColumn}
               </div>
               {props.footer}
             </div>
