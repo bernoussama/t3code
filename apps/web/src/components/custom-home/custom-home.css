@@ -70,7 +70,8 @@ main[data-slot="sidebar-inset"]:has([data-custom-home-overlay]) [data-chat-heade
 [data-custom-home-overlay] [data-slot="composer-host"]::after {
   content: none !important;
 }
-[data-custom-home-overlay] [data-slot="composer-host"] {
+/* The input box only: the host also holds the row above it with the Stash tab and banners. */
+[data-custom-home-overlay] [data-chat-composer-main-surface] {
   anchor-name: --custom-home-composer;
 }
 [data-custom-home-composer-glass] {
