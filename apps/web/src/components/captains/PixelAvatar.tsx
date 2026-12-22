@@ -56,7 +56,7 @@ export function PixelAvatar(props: {
       style={{ "--captain-delay": `${delay}s` } as CSSProperties}
     >
       <path d={paths.body} fill={LOOK_COLORS[props.look.color]} />
-      <path className="captain-eyes" d={paths.eyes} fill="#fff" />
+      <path className="captain-eyes fill-white" d={paths.eyes} />
     </svg>
   );
 }

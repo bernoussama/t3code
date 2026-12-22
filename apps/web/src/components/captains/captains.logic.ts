@@ -13,14 +13,9 @@ import {
 } from "@t3tools/contracts";
 
 /*
- * Everything here lives in T3 Code's own thread groups, so any agent can change the sidebar with
- * `t3_thread_group`, and other clients show the same groups:
- *
- * - A section is a thread group. Groups that share a name share a section.
- * - A captain is a thread that leads its own group, `captain-<its thread id>`. Threads that it
- *   launches join that group on the server. The group's icon is the captain's look, and its name
- *   holds the subtitle and the section: "marketing: Campaigns and launches @ Growth".
- * - A pinned captain is a big tile at the top.
+ * State lives in T3 Code's thread groups, so agents and other clients can change it. A section is
+ * a group. A captain leads the group `captain-<its thread id>`, named "title: subtitle @ section",
+ * and the threads it launches join that group.
  */
 
 type Thread = EnvironmentThreadShell;
@@ -295,6 +290,8 @@ export function arrangeSidebar(
     readonly sectionOrder: ReadonlyArray<string>;
     readonly emptySections: ReadonlyArray<string>;
     readonly captainOrder: ReadonlyArray<string>;
+    /** Draws captains that are not pinned as tiles too. */
+    readonly tilesHoldAll?: boolean;
     readonly sectionSort: (key: string) => {
       readonly sort?: SectionSort | undefined;
       readonly order?: ReadonlyArray<string> | undefined;
@@ -309,8 +306,8 @@ export function arrangeSidebar(
       (a, b) => (place.get(a.key) ?? Infinity) - (place.get(b.key) ?? Infinity) || 0,
     );
   const top = inOrder(partition.captains.filter((captain) => captain.section === null));
-  const tiles = top.filter((captain) => captain.tile);
-  const rows = top.filter((captain) => !captain.tile);
+  const tiles = top.filter((captain) => captain.tile || prefs.tilesHoldAll);
+  const rows = top.filter((captain) => !tiles.includes(captain));
   const working = sortThreads(partition.working, prefs.sort === "manual" ? "recent" : prefs.sort);
   const sections = orderSections(partition.sections, prefs.sectionOrder, prefs.emptySections).map(
     (section) => {
@@ -342,6 +339,16 @@ export function arrangeSidebar(
       ),
     ],
   };
+}
+
+const MIN_TILE_WIDTH = 64;
+
+/** Splits tiles into rows that each fill the width and differ by at most one tile. */
+export function tileRows<T>(items: ReadonlyArray<T>, width: number): T[][] {
+  const perRow = Math.max(1, Math.floor(width / MIN_TILE_WIDTH));
+  const count = Math.ceil(items.length / perRow);
+  const start = (row: number) => Math.ceil((row * items.length) / count);
+  return Array.from({ length: count }, (_, row) => items.slice(start(row), start(row + 1)));
 }
 
 /** The first line of a message as plain text, for a one-line preview. */
@@ -403,6 +410,7 @@ export function captainBrief(input: {
     input.project === null
       ? "CAPTAIN.md in this folder"
       : `~/.t3-captains/${group.id}/CAPTAIN.md, outside the repository`;
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- a prompt for the agent
   return `You are ${name}, a captain in T3 Code: a permanent agent that owns one job. This thread is your home and never ends. The user comes back here to talk to you, and expects you to run your job, not to wait to be told each step.
 
 ## Your job${role ? `: ${role}` : ""}

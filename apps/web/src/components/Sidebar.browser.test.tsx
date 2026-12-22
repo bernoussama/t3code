@@ -1592,7 +1592,7 @@ describe("sidebar thread card layout", () => {
 
 describe("sidebar thread group collapse", () => {
   // regression: #51884 toggling a group in Snoozed collapsed the same group in Active above it
-  it("expands a group in Snoozed without collapsing it in Active", async () => {
+  it("expands a group in Snoozed without collapsing its section", async () => {
     using stack = new DisposableStack();
     for (const key of ["t3code:sidebar:collapsed-groups", "t3code:sidebar:snoozed-expanded"]) {
       const previous = window.localStorage.getItem(key);
@@ -1653,7 +1653,8 @@ describe("sidebar thread group collapse", () => {
     await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(heading("snoozed"));
     await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "true");
-    expect(heading("active").getAttribute("aria-expanded")).toBe("true");
+    const section = screen.container.querySelector('section[aria-label="Shared Group"]')!;
+    expect(section.querySelector("button")!.getAttribute("aria-expanded")).toBe("true");
   });
 });
 
@@ -1688,7 +1689,9 @@ describe("sidebar thread group rows", () => {
       </SidebarProvider>,
     );
     const groupedRow = () =>
-      screen.container.querySelector<HTMLElement>('[data-testid="sidebar-row-outline"]');
+      screen.container.querySelector<HTMLElement>(
+        'section[aria-label="Icon group"] [data-thread-item]',
+      );
     await expect.poll(groupedRow).not.toBeNull();
 
     expect(groupedRow()!.querySelector('[data-slot="project-monogram"]')).toBeNull();

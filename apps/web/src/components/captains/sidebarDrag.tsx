@@ -1,4 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { useGT } from "gt-react";
 import { type ReactNode, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
@@ -271,6 +272,7 @@ export function startSidebarDrag(
     const bounds = viewport()?.getBoundingClientRect();
     return bounds !== undefined && (point.x < bounds.left || point.x > bounds.right);
   };
+  // oxlint-disable-next-line eslint/no-new -- the sensor attaches its own listeners and removes them when the drag ends
   new SidebarPointerSensor({
     active: "sidebar",
     event,
@@ -321,6 +323,7 @@ export function SidebarDragGhost(props: {
   readonly draw: (item: Dragged) => { readonly icon: ReactNode; readonly title: string };
   readonly describe: (item: Dragged, target: DropTarget) => string;
 }) {
+  const gt = useGT();
   const { item, target, point } = useSidebarDrag();
   if (item === null) return null;
   const { icon, title } = props.draw(item);
@@ -346,7 +349,7 @@ export function SidebarDragGhost(props: {
             }
             dir="auto"
           >
-            {target ? props.describe(item, target) : "Drop on a section or captain"}
+            {target ? props.describe(item, target) : gt`Drop on a section or captain`}
           </span>
         </span>
       </div>

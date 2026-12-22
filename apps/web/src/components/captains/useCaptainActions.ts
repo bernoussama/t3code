@@ -14,7 +14,7 @@ import type {
   ThreadGroup,
   ThreadId,
 } from "@t3tools/contracts";
-import { useMessages } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 
 import { newMessageId, newThreadId, randomUUID } from "../../lib/utils";
 import { readEnvironmentThreadGroupsEnabled, readThreadShells } from "../../state/entities";
@@ -57,6 +57,7 @@ const membersOf = (groupId: string) =>
 
 export function useCaptainActions() {
   const m = useMessages();
+  const gt = useGT();
   const setGroup = useOrchestrationCommand(threadEnvironment.setGroup, QUIET);
   const setAutoSettle = useOrchestrationCommand(threadEnvironment.setAutoSettle, QUIET);
   const updateMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, QUIET);
@@ -80,7 +81,7 @@ export function useCaptainActions() {
           title,
           description:
             thrownErrorMessage(squashAtomCommandFailure(result), m) ??
-            "Check the connection to that machine and try again.",
+            gt`Check the connection to that machine and try again.`,
         }),
       );
     }
@@ -97,7 +98,7 @@ export function useCaptainActions() {
   const regroup = async (
     changes: ReadonlyArray<{ readonly thread: Thread; readonly group: ThreadGroup | null }>,
   ): Promise<boolean> => {
-    const failed = "Could not update the sidebar";
+    const failed = gt`Could not update the sidebar`;
     const settle = changes.map(({ thread, group }) => showMove(thread, { group }));
     for (const environmentId of new Set(changes.map(({ thread }) => thread.environmentId)))
       if (!(await enableGroups(environmentId, failed))) {
@@ -133,7 +134,7 @@ export function useCaptainActions() {
       input: { threadId: thread.id },
     });
     settle(result._tag === "Success");
-    return landed("Could not move the captain", result);
+    return landed(gt`Could not move the captain`, result);
   };
 
   const addRoutine = async (
@@ -144,7 +145,7 @@ export function useCaptainActions() {
     draft: RoutineDraft,
   ) =>
     landed(
-      "Could not save the routine",
+      gt`Could not save the routine`,
       await upsertTask({
         environmentId: thread.environmentId,
         input: {
@@ -166,7 +167,7 @@ export function useCaptainActions() {
 
   const create = async (input: NewCaptain): Promise<ThreadId | null> => {
     const { environmentId, modelSelection, runtimeMode } = input;
-    const failed = "Could not create the captain";
+    const failed = gt`Could not create the captain`;
     // The server puts each thread an agent launches in the agent's own group, while groups are on.
     if (!(await enableGroups(environmentId, failed))) return null;
     let projectId = input.project?.id;
@@ -217,9 +218,9 @@ export function useCaptainActions() {
     if (!landed(failed, started)) return null;
     // The thread exists from here on, so open it even when a later step fails and says so.
     if (input.tile)
-      landed("Could not make a big tile", await pin({ environmentId, input: { threadId } }));
+      landed(gt`Could not make a big tile`, await pin({ environmentId, input: { threadId } }));
     landed(
-      "The captain may settle when idle",
+      gt`The captain may settle when idle`,
       await setAutoSettle({ environmentId, input: { threadId, enabled: false } }),
     );
     if (input.routine)
@@ -244,7 +245,7 @@ export function useCaptainActions() {
         environmentId: thread.environmentId,
         input: { threadId: thread.id, title: next.name },
       });
-      if (!landed("Could not rename the captain", renamed)) return false;
+      if (!landed(gt`Could not rename the captain`, renamed)) return false;
     }
     // Together, so a captain that moves between the top and a section does not stop halfway.
     const [grouped, pinned] = await Promise.all([
@@ -262,7 +263,7 @@ export function useCaptainActions() {
   ): Promise<boolean> => {
     if (!(await edit({ ...traits, key: "", thread, workers: [] }, traits))) return false;
     landed(
-      "The captain may settle when idle",
+      gt`The captain may settle when idle`,
       await setAutoSettle({
         environmentId: thread.environmentId,
         input: { threadId: thread.id, enabled: false },
@@ -270,7 +271,7 @@ export function useCaptainActions() {
     );
     if (brief.job.length === 0) return true;
     return landed(
-      "Could not send the job",
+      gt`Could not send the job`,
       await startTurn({
         environmentId: thread.environmentId,
         input: {
@@ -363,7 +364,7 @@ export function useCaptainActions() {
   ) => {
     return async ({ environmentId, task }: Routine) =>
       landed(
-        "Could not update the routine",
+        gt`Could not update the routine`,
         await command({ environmentId, input: { id: task.id } }),
       );
   };
@@ -383,7 +384,7 @@ export function useCaptainActions() {
     deleteRoutine: onTask(deleteTask),
     toggleRoutine: async ({ environmentId, task }: Routine) =>
       landed(
-        "Could not update the routine",
+        gt`Could not update the routine`,
         await setTaskEnabled({ environmentId, input: { id: task.id, enabled: !task.enabled } }),
       ),
   };

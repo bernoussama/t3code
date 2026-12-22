@@ -1276,6 +1276,55 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   background-size: var(--surface-grain-size);
 }
 
+/* Captains: each captain or section sets --captain-hue. Animations are in captains.css. */
+@utility captain-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@utility captain-target {
+  background-color: color-mix(in srgb, var(--captain-hue) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--captain-hue) 55%, transparent);
+}
+@utility captain-open {
+  && {
+    border-color: color-mix(in srgb, var(--captain-hue) 50%, transparent);
+    background-color: color-mix(in srgb, var(--captain-hue) 16%, transparent);
+  }
+  &&:hover {
+    background-color: color-mix(in srgb, var(--captain-hue) 20%, transparent);
+  }
+}
+@utility captain-halo {
+  background-image: radial-gradient(
+    circle at 50% 38%,
+    color-mix(in srgb, var(--captain-hue) 30%, transparent),
+    transparent 68%
+  );
+}
+@utility captain-crew-line {
+  border-color: color-mix(in srgb, var(--captain-hue) 45%, transparent);
+}
+@utility captain-heading {
+  color: color-mix(in oklab, var(--captain-hue) 72%, var(--sidebar-foreground));
+}
+@utility captain-heading-line {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--captain-hue) 60%, transparent),
+    var(--sidebar-border)
+  );
+}
+@utility captain-ghost {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: captain-lift 0.16s ease-out both;
+  }
+}
+@utility captain-glow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: captain-glow 2.8s ease-in-out infinite;
+  }
+}
+
 /* Suppress all transitions during theme changes */
 .no-transitions,
 .no-transitions *,

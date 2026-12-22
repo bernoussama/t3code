@@ -10,6 +10,7 @@ import {
   orderSections,
   parseCaptainGroupName,
   partitionSidebar,
+  tileRows,
   placeBefore,
   previewText,
   sortThreads,
@@ -59,6 +60,8 @@ const partition = (
   options: Partial<Parameters<typeof partitionSidebar>[1]> = {},
 ) => partitionSidebar(threads, { now: NOW, showsInWorking: () => false, ...options });
 
+const decodeGroup = Schema.decodeSync(ThreadGroup);
+
 describe("captains", () => {
   it("reads a captain back from its group", () => {
     expect(partition([captain("cap", "Growth")]).captains[0]).toMatchObject({
@@ -91,7 +94,7 @@ describe("captains", () => {
       role: long,
       section: long,
     });
-    expect(() => Schema.decodeUnknownSync(ThreadGroup)(group)).not.toThrow();
+    expect(() => decodeGroup(group)).not.toThrow();
     expect(group.id).toBe("captain-mcp-1");
     expect(parseCaptainGroupName(group.name).role).not.toBe("");
   });
@@ -281,5 +284,15 @@ describe("routines", () => {
   it("leaves out paused tasks", () => {
     const schedule = routineSchedule(DEFAULT_ROUTINE);
     expect(plannedRuns([routine({ schedule, enabled: false })], week)).toEqual([]);
+  });
+
+  it("fills every row of tiles, with rows that differ by at most one", () => {
+    const sizes = (count: number, width: number) =>
+      tileRows(Array.from({ length: count }), width).map((row) => row.length);
+    expect(sizes(5, 260)).toEqual([3, 2]);
+    expect(sizes(9, 260)).toEqual([3, 3, 3]);
+    expect(sizes(4, 260)).toEqual([4]);
+    expect(sizes(2, 0)).toEqual([1, 1]);
+    expect(sizes(0, 260)).toEqual([]);
   });
 });

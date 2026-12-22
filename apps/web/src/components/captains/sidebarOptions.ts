@@ -14,6 +14,8 @@ export type RowStyle = typeof RowStyle.Type;
 const CaptainSize = Schema.Literals(["large", "small", "list"]);
 export type CaptainSize = typeof CaptainSize.Type;
 
+const SidebarStyle = Schema.Literals(["captains", "openbot"]);
+
 // The later fields have defaults, so options saved by an earlier version still load.
 const Options = Schema.Struct({
   sort: Sort,
@@ -22,6 +24,7 @@ const Options = Schema.Struct({
   rows: RowStyle.pipe(Schema.withDecodingDefault(Effect.succeed("full" as const))),
   captains: CaptainSize.pipe(Schema.withDecodingDefault(Effect.succeed("large" as const))),
   motion: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  style: SidebarStyle.pipe(Schema.withDecodingDefault(Effect.succeed("openbot" as const))),
   hiddenViews: Names.pipe(Schema.withDecodingDefault(Effect.succeed(NO_NAMES))),
 });
 export type SidebarOptions = typeof Options.Type;
@@ -32,6 +35,7 @@ export const DEFAULT_OPTIONS: SidebarOptions = {
   rows: "full",
   captains: "large",
   motion: true,
+  style: "openbot",
   hiddenViews: NO_NAMES,
 };
 
@@ -65,6 +69,10 @@ export function useSidebarOptions() {
       setOptions((current) => ({ ...current, ...change })),
   };
 }
+
+/** OpenBot's tiles hold every captain at the top. Its list, like Captains, tells rows apart. */
+export const tilesHoldAll = (options: SidebarOptions) =>
+  options.style === "openbot" && options.captains !== "list";
 
 /** Threads the user keeps in place while they work, although Working has its own section. */
 export function useStayPut() {
@@ -104,6 +112,7 @@ export function useSidebarArrangement(partition: SidebarPartition, routeThreadKe
     sectionOrder: order,
     emptySections: made,
     captainOrder,
+    tilesHoldAll: tilesHoldAll(options),
     sectionSort: (key) => prefs[key] ?? NO_SECTION_PREFS,
     isCollapsed: (key) => collapsed.includes(key),
     showsCrew,

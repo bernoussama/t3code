@@ -1,8 +1,10 @@
+import { useGT } from "gt-react";
 import { PauseIcon, PlayIcon, SkipForwardIcon, Trash2Icon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { ScheduledRelativeLabel } from "../settings/ScheduledRelativeLabel";
 import { Button } from "../ui/button";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
   Dialog,
   DialogDescription,
@@ -27,13 +29,14 @@ import { useCaptainActions } from "./useCaptainActions";
 
 /** When a routine runs, and when next. */
 export function RoutineTiming({ routine }: { routine: Routine }) {
+  const gt = useGT();
   const labelOf = useScheduleLabel();
   const { task, timeZone } = routine;
   return (
     <>
       {labelOf(task.schedule, timeZone, task.nextRunAt)}
       {!isLive(task) ? (
-        ` · ${task.blockedByPolicy ?? "paused"}`
+        ` · ${task.blockedByPolicy ?? gt`paused`}`
       ) : task.nextRunAt === null ? null : (
         <>
           {" · "}
@@ -46,6 +49,7 @@ export function RoutineTiming({ routine }: { routine: Routine }) {
 
 /** A captain's schedule: what it does without being asked. */
 export function RoutinesDialog(props: { readonly captain: Captain; readonly onClose: () => void }) {
+  const gt = useGT();
   const { thread, look } = props.captain;
   const routines = routinesOf(useRoutines([thread.environmentId]), thread);
   const { addRoutine, runRoutine, toggleRoutine, deleteRoutine } = useCaptainActions();
@@ -73,12 +77,14 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
       <DialogPopup className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2.5">
-            <PixelAvatar look={look} className="size-7" />
-            {thread.title}
+          <DialogTitle>
+            <span className="flex items-center gap-2.5">
+              <PixelAvatar look={look} className="size-7" />
+              {thread.title}
+            </span>
           </DialogTitle>
           <DialogDescription>
-            Routines run in this captain's thread, so it remembers what it did last time.
+            {gt`Routines run in this captain's thread, so it remembers what it did last time.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -88,20 +94,23 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
               return (
                 <li key={task.id} className="flex items-center gap-1 rounded-lg border px-3 py-2">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm" dir="auto" title={task.prompt}>
+                    <SharedTooltipTrigger
+                      label={task.prompt}
+                      render={<p className="truncate text-sm" dir="auto" />}
+                    >
                       {task.prompt}
-                    </p>
+                    </SharedTooltipTrigger>
                     <p className="truncate text-muted-foreground text-xs">
                       <RoutineTiming routine={routine} />
                     </p>
                   </div>
                   {control(
-                    "Run now",
+                    gt`Run now`,
                     <SkipForwardIcon className="size-3.5" />,
                     () => void act(runRoutine(routine)),
                   )}
                   {control(
-                    task.enabled ? "Pause" : "Resume",
+                    task.enabled ? gt`Pause` : gt`Resume`,
                     task.enabled ? (
                       <PauseIcon className="size-3.5" />
                     ) : (
@@ -110,7 +119,7 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
                     () => void act(toggleRoutine(routine)),
                   )}
                   {control(
-                    "Delete routine",
+                    gt`Delete routine`,
                     <Trash2Icon className="size-3.5" />,
                     () => void act(deleteRoutine(routine)),
                   )}
@@ -118,7 +127,7 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
               );
             })}
             {routines.length === 0 ? (
-              <li className="py-2 text-muted-foreground text-sm">Nothing scheduled yet.</li>
+              <li className="py-2 text-muted-foreground text-sm">{gt`Nothing scheduled yet.`}</li>
             ) : null}
           </ul>
           <form
@@ -130,7 +139,7 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
               void act(addRoutine(thread, { ...draft, prompt: draft.prompt.trim() }));
             }}
           >
-            <p className="font-medium text-sm">New routine</p>
+            <p className="font-medium text-sm">{gt`New routine`}</p>
             <RoutineFields
               id="routine-cadence"
               none={false}
@@ -139,16 +148,16 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
               onChange={(next) => next && setDraft(next)}
             />
             <p className="text-muted-foreground text-xs">
-              You can also just tell {thread.title} when to run, in its chat.
+              {gt`You can also just tell ${{ name: thread.title }} when to run, in its chat.`}
             </p>
           </form>
         </DialogPanel>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={props.onClose}>
-            Done
+            {gt`Done`}
           </Button>
           <Button type="submit" form="new-routine" disabled={busy || !isRoutineValid(draft)}>
-            Add routine
+            {gt`Add routine`}
           </Button>
         </DialogFooter>
       </DialogPopup>

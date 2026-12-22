@@ -1,9 +1,4 @@
 /* Captains move one pixel of their own grid at a time, so they stay crisp. */
-.captain-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 [data-mood="asleep"] .captain-eyes {
   transform: translateY(40%) scaleY(0.4);
 }
@@ -37,14 +32,6 @@
 
   svg[data-mood="asleep"] {
     animation: captain-breathe 4.8s step-end infinite;
-  }
-
-  .captain-ghost {
-    animation: captain-lift 0.16s ease-out both;
-  }
-
-  .captain-glow {
-    animation: captain-glow 2.8s ease-in-out infinite;
   }
 }
 

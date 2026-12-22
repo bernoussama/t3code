@@ -8,6 +8,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { createModelSelection } from "@t3tools/shared/model";
+import { useGT, useMessages } from "gt-react";
 import { type ReactNode, useState } from "react";
 
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
@@ -75,18 +76,20 @@ const randomLook = (): CaptainLook => ({
 });
 
 function LookPicker(props: { look: CaptainLook; onChange: (look: CaptainLook) => void }) {
+  const gt = useGT();
+  const m = useMessages();
   const { look, onChange } = props;
   const chosen = spriteFor(look.name);
   return (
     <div className="flex items-center gap-4">
       <PixelAvatar look={look} className="size-18" />
       <div className="grid min-w-0 gap-2.5">
-        <div role="group" aria-label="Character" className="flex flex-wrap gap-0.5">
+        <div role="group" aria-label={gt`Character`} className="flex flex-wrap gap-0.5">
           {SPRITES.map(({ icon, label }) => (
             <button
               key={icon}
               type="button"
-              aria-label={label}
+              aria-label={m(label)}
               aria-pressed={chosen === icon}
               onClick={() => onChange({ ...look, name: icon })}
               className="cursor-pointer rounded-md p-1 hover:bg-accent aria-pressed:bg-accent"
@@ -95,7 +98,7 @@ function LookPicker(props: { look: CaptainLook; onChange: (look: CaptainLook) =>
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Color" className="flex flex-wrap gap-1 px-1">
+        <div role="group" aria-label={gt`Color`} className="flex flex-wrap gap-1 px-1">
           {COLORS.map(([color, hex]) => (
             <button
               key={color}
@@ -126,6 +129,7 @@ export function CaptainDialog(props: {
   readonly onClose: () => void;
   readonly onCreated: (environmentId: EnvironmentId, threadId: ThreadId) => void;
 }) {
+  const gt = useGT();
   const { captain, promote: promoted } = props;
   const isNew = captain === null && promoted === null;
   const { create, edit, promote } = useCaptainActions();
@@ -239,9 +243,9 @@ export function CaptainDialog(props: {
 
   const placeLabel = (value: string) =>
     value === PLACE_TILE
-      ? "Top, as a big tile"
+      ? gt`Top, as a big tile`
       : value === PLACE_ROW
-        ? "Top, as a row"
+        ? gt`Top, as a row`
         : value.slice(IN_SECTION.length);
 
   return (
@@ -261,11 +265,15 @@ export function CaptainDialog(props: {
         >
           <DialogHeader>
             <DialogTitle>
-              {captain ? "Edit captain" : promoted ? "Make this thread a captain" : "New captain"}
+              {captain
+                ? gt`Edit captain`
+                : promoted
+                  ? gt`Make this thread a captain`
+                  : gt`New captain`}
             </DialogTitle>
             {captain ? null : (
               <DialogDescription>
-                A permanent agent with one job. It starts its own threads and manages them for you.
+                {gt`A permanent agent with one job. It starts its own threads and manages them for you.`}
               </DialogDescription>
             )}
           </DialogHeader>
@@ -273,41 +281,41 @@ export function CaptainDialog(props: {
             <fieldset disabled={busy} className="grid min-w-0 gap-4">
               <LookPicker look={look} onChange={setLook} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Name" htmlFor="captain-name">
+                <Field label={gt`Name`} htmlFor="captain-name">
                   <Input
                     id="captain-name"
                     dir="auto"
                     autoFocus
                     maxLength={80}
-                    placeholder="marketing"
+                    placeholder={gt`marketing`}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                   />
                 </Field>
-                <Field label="Subtitle" htmlFor="captain-role">
+                <Field label={gt`Subtitle`} htmlFor="captain-role">
                   <Input
                     id="captain-role"
                     dir="auto"
                     maxLength={MAX_ROLE_LENGTH}
-                    placeholder="Campaigns and launches"
+                    placeholder={gt`Campaigns and launches`}
                     value={role}
                     onChange={(event) => setRole(event.target.value)}
                   />
                 </Field>
               </div>
               {captain ? null : (
-                <Field label={isNew ? "Job" : "Job (optional)"} htmlFor="captain-job">
+                <Field label={isNew ? gt`Job` : gt`Job (optional)`} htmlFor="captain-job">
                   <Textarea
                     id="captain-job"
                     dir="auto"
                     rows={4}
-                    placeholder="The one thing this captain owns, and what good looks like."
+                    placeholder={gt`The one thing this captain owns, and what good looks like.`}
                     value={job}
                     onChange={(event) => setJob(event.target.value)}
                   />
                   {promoted ? (
                     <p className="text-muted-foreground text-xs">
-                      With a job, the thread is told how to run a crew, schedules and the sidebar.
+                      {gt`With a job, the thread is told how to run a crew, schedules and the sidebar.`}
                     </p>
                   ) : null}
                 </Field>
@@ -315,7 +323,7 @@ export function CaptainDialog(props: {
               {isNew ? (
                 <>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Machine" htmlFor="captain-machine">
+                    <Field label={gt`Machine`} htmlFor="captain-machine">
                       <Select
                         value={environment?.environmentId ?? ""}
                         onValueChange={(next) => {
@@ -325,7 +333,9 @@ export function CaptainDialog(props: {
                         }}
                       >
                         <SelectTrigger id="captain-machine">
-                          <SelectValue>{environment?.label ?? "No machine connected"}</SelectValue>
+                          <SelectValue>
+                            {environment?.label ?? gt`No machine connected`}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectPopup>
                           {environments.map((entry) => (
@@ -346,17 +356,17 @@ export function CaptainDialog(props: {
                         </SelectPopup>
                       </Select>
                     </Field>
-                    <Field label="Project" htmlFor="captain-project">
+                    <Field label={gt`Project`} htmlFor="captain-project">
                       <Select
                         value={project?.id ?? NO_PROJECT}
                         onValueChange={(next) => setProjectId(next ?? NO_PROJECT)}
                       >
                         <SelectTrigger id="captain-project">
-                          <SelectValue>{project?.title ?? "No project, own folder"}</SelectValue>
+                          <SelectValue>{project?.title ?? gt`No project, own folder`}</SelectValue>
                         </SelectTrigger>
                         <SelectPopup>
                           <SelectItem value={NO_PROJECT} disabled={!canSkipProject}>
-                            No project, own folder
+                            {gt`No project, own folder`}
                           </SelectItem>
                           {projects.map((candidate) => (
                             <SelectItem key={candidate.id} value={candidate.id}>
@@ -367,7 +377,7 @@ export function CaptainDialog(props: {
                       </Select>
                     </Field>
                   </div>
-                  <Field label="Model">
+                  <Field label={gt`Model`}>
                     {environment && selection ? (
                       <div className="flex">
                         <ProviderModelPicker
@@ -391,11 +401,11 @@ export function CaptainDialog(props: {
                       </div>
                     ) : (
                       <p className="text-destructive text-sm">
-                        No signed-in agent on this machine.
+                        {gt`No signed-in agent on this machine.`}
                       </p>
                     )}
                   </Field>
-                  <Field label="Routine" htmlFor="captain-routine">
+                  <Field label={gt`Routine`} htmlFor="captain-routine">
                     <RoutineFields
                       id="captain-routine"
                       none
@@ -406,7 +416,7 @@ export function CaptainDialog(props: {
                   </Field>
                 </>
               ) : null}
-              <Field label="Show in" htmlFor="captain-place">
+              <Field label={gt`Show in`} htmlFor="captain-place">
                 <Select value={place} onValueChange={(next) => next && setPlace(next)}>
                   <SelectTrigger id="captain-place">
                     <SelectValue>{placeLabel(place)}</SelectValue>
@@ -426,22 +436,27 @@ export function CaptainDialog(props: {
               </Field>
               {captain ? (
                 <p className="text-muted-foreground text-xs">
-                  To change the job itself, tell the captain in its chat.
+                  {gt`To change the job itself, tell the captain in its chat.`}
                 </p>
               ) : isNew && environment && !settings.threadGroupsEnabled ? (
                 <p className="text-muted-foreground text-xs">
-                  This turns on Thread groups (Settings → Labs) on {environment.label}, which keeps
-                  a captain's threads under it.
+                  {gt`This turns on Thread groups (Settings → Labs) on ${{ machine: environment.label }}, which keeps a captain's threads under it.`}
                 </p>
               ) : null}
             </fieldset>
           </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={props.onClose}>
-              Cancel
+              {gt`Cancel`}
             </Button>
             <Button type="submit" disabled={!ready}>
-              {captain ? "Save" : busy ? "Working…" : promoted ? "Make captain" : "Create captain"}
+              {captain
+                ? gt`Save`
+                : busy
+                  ? gt`Working…`
+                  : promoted
+                    ? gt`Make captain`
+                    : gt`Create captain`}
             </Button>
           </DialogFooter>
         </form>
@@ -477,6 +492,7 @@ export function SectionDialog(props: {
   readonly onSubmit: (name: string, icon: CaptainLook | undefined) => void;
   readonly onClose: () => void;
 }) {
+  const gt = useGT();
   const { current } = props;
   const [name, setName] = useState(current?.name ?? "");
   const [icon, setIcon] = useState(current?.icon);
@@ -489,7 +505,7 @@ export function SectionDialog(props: {
   const icons =
     icon && !SECTION_ICONS.includes(icon.name) ? [icon.name, ...SECTION_ICONS] : SECTION_ICONS;
   const swatch =
-    "cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
       <DialogPopup className="sm:max-w-sm">
@@ -503,7 +519,7 @@ export function SectionDialog(props: {
           }}
         >
           <DialogHeader>
-            <DialogTitle>{current === null ? "New section" : "Edit section"}</DialogTitle>
+            <DialogTitle>{current === null ? gt`New section` : gt`Edit section`}</DialogTitle>
           </DialogHeader>
           <DialogPanel>
             <div
@@ -514,31 +530,31 @@ export function SectionDialog(props: {
                 <ThreadGroupIcon icon={{ kind: "lucide", ...icon }} className="size-4 shrink-0" />
               ) : null}
               <span className="truncate font-semibold text-xs uppercase tracking-widest" dir="auto">
-                {clean ?? "Section"}
+                {clean ?? gt`Section`}
               </span>
               <span className="h-px flex-1 bg-current opacity-30" />
             </div>
             <Input
-              aria-label="Section name"
+              aria-label={gt`Section name`}
               dir="auto"
               autoFocus
               maxLength={MAX_SECTION_LENGTH}
-              placeholder="Growth"
+              placeholder={gt`Growth`}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
             {duplicate ? (
-              <p className="text-destructive text-xs">That section already exists.</p>
+              <p className="text-destructive text-xs">{gt`That section already exists.`}</p>
             ) : null}
-            <div role="group" aria-label="Icon" className="grid grid-cols-9 gap-1">
+            <div role="group" aria-label={gt`Icon`} className="grid grid-cols-9 gap-1">
               <button
                 type="button"
                 aria-pressed={icon === undefined}
-                aria-label="No icon"
+                aria-label={gt`No icon`}
                 onClick={() => setIcon(undefined)}
                 className={cn(swatch, "h-8 text-xs aria-pressed:bg-accent hover:bg-accent")}
               >
-                None
+                {gt`None`}
               </button>
               {icons.map((entry) => (
                 <button
@@ -559,7 +575,7 @@ export function SectionDialog(props: {
                 </button>
               ))}
             </div>
-            <div role="group" aria-label="Color" className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label={gt`Color`} className="flex flex-wrap gap-1.5">
               {COLORS.map(([entry, hex]) => (
                 <button
                   key={entry}
@@ -567,7 +583,7 @@ export function SectionDialog(props: {
                   aria-label={entry}
                   aria-pressed={icon?.color === entry}
                   onClick={() => setIcon({ name: icon?.name ?? SECTION_ICONS[0]!, color: entry })}
-                  className="size-4.5 cursor-pointer rounded-full p-0.5 outline-none ring-foreground focus-visible:ring-2 aria-pressed:ring-1"
+                  className="size-4.5 cursor-pointer rounded-full border border-transparent p-0.5 outline-none focus-visible:border-ring aria-pressed:border-foreground"
                 >
                   <span className="block size-full rounded-full" style={{ backgroundColor: hex }} />
                 </button>
@@ -576,10 +592,10 @@ export function SectionDialog(props: {
           </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={props.onClose}>
-              Cancel
+              {gt`Cancel`}
             </Button>
             <Button type="submit" disabled={clean === null || duplicate}>
-              {current === null ? "Create section" : "Save"}
+              {current === null ? gt`Create section` : gt`Save`}
             </Button>
           </DialogFooter>
         </form>

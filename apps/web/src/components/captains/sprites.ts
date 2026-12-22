@@ -1,4 +1,5 @@
 import type { ProjectIconColor } from "@t3tools/contracts";
+import { msg } from "gt-react";
 
 interface Sprite {
   /** The Lucide icon stored on the captain's group: other clients draw that icon. */
@@ -11,7 +12,7 @@ interface Sprite {
 export const SPRITES: ReadonlyArray<Sprite> = [
   {
     icon: "hard-hat",
-    label: "Hat",
+    label: msg("Hat"),
     rows: [
       "....######....",
       "...########...",
@@ -30,7 +31,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "video",
-    label: "Camera",
+    label: msg("Camera"),
     rows: [
       "...#####......",
       "...#####......",
@@ -49,7 +50,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "package",
-    label: "Crab",
+    label: msg("Crab"),
     rows: [
       "..###....###..",
       ".##.##..##.##.",
@@ -68,7 +69,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "clapperboard",
-    label: "Clapper",
+    label: msg("Clapper"),
     rows: [
       "..........##..",
       ".....##..###..",
@@ -87,7 +88,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "megaphone",
-    label: "Megaphone",
+    label: msg("Megaphone"),
     rows: [
       "........###...",
       "......#####.#.",
@@ -106,7 +107,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "graduation-cap",
-    label: "Scholar",
+    label: msg("Scholar"),
     rows: [
       "..........####",
       "......########",
@@ -125,7 +126,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "handshake",
-    label: "Buddy",
+    label: msg("Buddy"),
     rows: [
       "....######....",
       "..##########..",
@@ -144,7 +145,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "compass",
-    label: "Compass",
+    label: msg("Compass"),
     rows: [
       "....######....",
       "..###....###..",
@@ -163,7 +164,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "bot",
-    label: "Robot",
+    label: msg("Robot"),
     rows: [
       "......##......",
       "......##......",
@@ -182,7 +183,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "ghost",
-    label: "Ghost",
+    label: msg("Ghost"),
     rows: [
       "....######....",
       "..##########..",
@@ -201,7 +202,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "cat",
-    label: "Cat",
+    label: msg("Cat"),
     rows: [
       ".#..........#.",
       ".##........##.",
@@ -220,7 +221,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "rocket",
-    label: "Rocket",
+    label: msg("Rocket"),
     rows: [
       "......##......",
       ".....####.....",
@@ -239,7 +240,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "flask-conical",
-    label: "Flask",
+    label: msg("Flask"),
     rows: [
       "....######....",
       ".....#..#.....",
@@ -258,7 +259,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "mail",
-    label: "Letter",
+    label: msg("Letter"),
     rows: [
       "..............",
       "##############",
@@ -277,7 +278,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "shield",
-    label: "Guard",
+    label: msg("Guard"),
     rows: [
       "......##......",
       "##..######..##",
@@ -296,7 +297,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "bug",
-    label: "Bug",
+    label: msg("Bug"),
     rows: [
       "..#........#..",
       "...#......#...",
@@ -315,7 +316,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "coffee",
-    label: "Mug",
+    label: msg("Mug"),
     rows: [
       "...#..#..#....",
       "....#..#..#...",
@@ -334,7 +335,7 @@ export const SPRITES: ReadonlyArray<Sprite> = [
   },
   {
     icon: "chart-column",
-    label: "Charts",
+    label: msg("Charts"),
     rows: [
       "..........###.",
       "..........###.",

@@ -3159,7 +3159,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     return [
       {
         id: "move-section",
-        label: "Move to section",
+        label: gt`Move to section`,
         separatorBefore: true,
         children: [
           ...sidebarSections.map(({ key, name }) => ({
@@ -3169,11 +3169,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           })),
           {
             id: "new-section",
-            label: "New section…",
+            label: gt`New section…`,
             separatorBefore: sidebarSections.length > 0,
           },
           ...(placed.some((thread) => thread.group)
-            ? [{ id: "leave-section", label: "Back to Chats" }]
+            ? [{ id: "leave-section", label: gt`Back to Chats` }]
             : []),
         ],
       },
@@ -3181,7 +3181,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ? [
             {
               id: "join-crew",
-              label: "Give to captain",
+              label: gt`Give to captain`,
               children: sidebarPartition.captains.map((captain) => ({
                 id: `crew:${captain.key}`,
                 label: captain.thread.title,
@@ -3592,12 +3592,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope);
         const placeItems = [
           ...placeMenuItems([thread]),
-          { id: "make-captain", label: "Make this a captain…" },
+          { id: "make-captain", label: gt`Make this a captain…` },
           ...(workingSectionEnabled
             ? [
                 {
                   id: "stay-put",
-                  label: "Stay here while working",
+                  label: gt`Stay here while working`,
                   checked: stayPutKeys.includes(threadKey),
                 },
               ]

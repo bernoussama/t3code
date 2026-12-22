@@ -1,6 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { getLocale } from "gt-react";
+import { getLocale, msg, useGT, useMessages } from "gt-react";
 import { CalendarClockIcon, LaptopIcon, MessageCircleIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -12,20 +12,22 @@ import { type Mood, PixelAvatar } from "./PixelAvatar";
 type Thread = EnvironmentThreadShell;
 
 const PRESENCE_LABEL: Record<CaptainPresence, string | null> = {
-  attention: "Needs you",
-  working: "Working",
-  unread: "New reply",
+  attention: msg("Needs you"),
+  working: msg("Working"),
+  unread: msg("New reply"),
   idle: null,
 };
 
 export function PresenceBadge({ presence }: { presence: CaptainPresence }) {
-  const label = PRESENCE_LABEL[presence];
-  if (label === null) return null;
+  const m = useMessages();
+  const text = PRESENCE_LABEL[presence];
+  if (text === null) return null;
+  const label = m(text);
   return presence === "working" ? (
     <span
       role="img"
       aria-label={label}
-      className="inline-flex h-3 w-4.5 items-center justify-center gap-0.5 rounded-full bg-emerald-700 ring-2 ring-sidebar"
+      className="inline-flex h-3 w-4.5 items-center justify-center gap-0.5 rounded-full bg-success ring-2 ring-sidebar"
     >
       {[0, 1, 2].map((dot) => (
         <span
@@ -41,7 +43,7 @@ export function PresenceBadge({ presence }: { presence: CaptainPresence }) {
       aria-label={label}
       className={cn(
         "block size-2.5 rounded-full ring-2 ring-sidebar",
-        presence === "attention" ? "bg-amber-500" : "bg-blue-500",
+        presence === "attention" ? "bg-warning" : "bg-info",
       )}
     />
   );
@@ -54,6 +56,11 @@ function useLastWords(thread: Thread): string | null {
     ({ item }) => item.type === "assistant_message" && item.text.trim().length > 0,
   );
   return said?.item.type === "assistant_message" ? previewText(said.item.text) || null : null;
+}
+
+/** A captain's last reply on one line, or `fallback` before it has one. */
+export function LastWords(props: { readonly thread: Thread; readonly fallback: string }) {
+  return useLastWords(props.thread) ?? props.fallback;
 }
 
 const ASLEEP_AFTER_MS = 12 * 60 * 60 * 1000;
@@ -88,6 +95,7 @@ export function CaptainCard(props: {
   readonly nextRun: string | null;
   readonly now: number;
 }) {
+  const gt = useGT();
   const { captain, presence } = props;
   const words = useLastWords(captain.thread);
   const crew = captain.workers;
@@ -100,7 +108,7 @@ export function CaptainCard(props: {
             {captain.thread.title}
           </div>
           <div className="truncate text-muted-foreground" dir="auto">
-            {captain.role || "Captain"}
+            {captain.role || gt`Captain`}
           </div>
         </div>
       </div>
@@ -116,7 +124,7 @@ export function CaptainCard(props: {
         {props.nextRun
           ? fact(
               <CalendarClockIcon className="size-3" />,
-              `Next run ${nextRunLabel(props.nextRun, props.now)}`,
+              gt`Next run ${{ time: nextRunLabel(props.nextRun, props.now) }}`,
             )
           : null}
         {props.machine ? fact(<LaptopIcon className="size-3" />, props.machine) : null}
@@ -132,11 +140,11 @@ export function CaptainCard(props: {
             </div>
           ))}
           {crew.length > 5 ? (
-            <span className="text-muted-foreground">{crew.length - 5} more</span>
+            <span className="text-muted-foreground">{gt`${{ count: crew.length - 5 }} more`}</span>
           ) : null}
         </div>
       ) : presence === "idle" && words === null ? (
-        <p className="text-muted-foreground">Ready. Open it to give it something to do.</p>
+        <p className="text-muted-foreground">{gt`Ready. Open it to give it something to do.`}</p>
       ) : null}
     </div>
   );
